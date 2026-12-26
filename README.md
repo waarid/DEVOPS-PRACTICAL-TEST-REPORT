@@ -96,13 +96,9 @@ http://localhost:8080
 The practical test report is included in this repository as:
 
 `PRACTICAL TEST DEVOPS WAARIDAH.pdf`
+https://sites.google.com/view/warung-selera-jalanan-waarid/menu 
 
 ## Author
 
 **Waaridah Solehah Binti Mohd Shukri**  
 Student ID: 52224224147  
-Universiti Kuala Lumpur – Malaysian Institute of Information Technology
-
-## Conclusion
-
-This project demonstrates the implementation of containerisation, image management, MQTT communication, service orchestration and IoT monitoring using Docker-based technologies.
