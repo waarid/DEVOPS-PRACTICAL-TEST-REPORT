@@ -1,0 +1,95 @@
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    container_name: stall-broker
+    ports:
+      - "1883:1883"
+    environment:
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+    volumes:
+      - mosquitto-config:/mosquitto/config:ro
+      - mosquitto-data:/mosquitto/data
+    networks:
+      - stall-net
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mosquitto_sub -h 127.0.0.1 -p 1883 -u "$$MQTT_USER" -P "$$MQTT_PASSWORD" -t '$$SYS/broker/version' -C 1 -W 15
+      interval: 15s
+      timeout: 20s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    image: ${DOCKERHUB_USER}/stall-web:1.5.2
+    container_name: stall-web
+    ports:
+      - "8080:8080"
+    environment:
+      STALL_NAME: ${STALL_NAME}
+      PORT: "8080"
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASSWORD}
+      TOPIC_PREFIX: stall
+      DB_PATH: /data/orders.db
+    volumes:
+      - orders-data:/data
+    depends_on:
+      broker:
+        condition: service_healthy
+    networks:
+      - stall-net
+    restart: unless-stopped
+
+  fridge-sim:
+    image: ${DOCKERHUB_USER}/stall-fridge-sim:1.0.0
+    container_name: stall-fridge-sim
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASSWORD}
+      TOPIC_PREFIX: stall
+      FRIDGE_ID: fridge-01
+      PUBLISH_INTERVAL_S: "5"
+      BASE_TEMP_C: "3.5"
+      ALERT_THRESHOLD_C: "5"
+    depends_on:
+      broker:
+        condition: service_healthy
+    networks:
+      - stall-net
+    restart: unless-stopped
+
+  delivery-sim:
+    image: ${DOCKERHUB_USER}/stall-delivery-sim:1.0.0
+    container_name: stall-delivery-sim
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASSWORD}
+      TOPIC_PREFIX: stall
+    depends_on:
+      broker:
+        condition: service_healthy
+    networks:
+      - stall-net
+    restart: unless-stopped
+
+volumes:
+  mosquitto-config:
+    external: true
+  mosquitto-data:
+    external: true
+  orders-data:
+
+networks:
+  stall-net:
+    name: stall-net
+    driver: bridge

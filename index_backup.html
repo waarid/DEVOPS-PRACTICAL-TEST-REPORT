@@ -1,0 +1,927 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatDeen Burger Stall â€” Local Kajang Street Burgers</title>
+  <meta name="description" content="Fresh Ramli-style street burgers, crispy chicken, lamb, oblongs, and local Malaysian drinks in Kajang. Order via WhatsApp at +60 14-266 1152." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MQTT.js (WebSocket client) & Chart.js (Realtime temperature graph) -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .hero-gradient {
+      background: linear-gradient(135deg, #1c1917 0%, #451a03 55%, #7c2d12 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased pb-24">
+
+  <!-- Sticky Header (Google Sites Style) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center text-lg font-extrabold shadow-sm">M</span>
+        <div class="leading-tight">
+          <div class="font-extrabold text-stone-900 tracking-tight">MatDeen Burger Stall</div>
+          <div class="text-[11px] font-medium text-amber-700">Student ID: 52224224147</div>
+          <div class="text-[11px] font-medium text-amber-700">Kajang Local Street Food</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-stone-600">
+        <a href="#why-local" class="hover:text-amber-700 transition">Why Local</a>
+        <a href="#menu" class="hover:text-amber-700 transition">Menu</a>
+        <a href="#freezer-monitor" class="hover:text-amber-700 transition">Freezer Monitor</a>
+        <a href="#location" class="hover:text-amber-700 transition">Location &amp; Hours</a>
+        <a href="#google-sites-guide" class="hover:text-amber-700 transition">Google Sites Text</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="header-cart-btn" type="button" onclick="openCartDrawer()"
+          class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition">
+          <span>Order Bag</span>
+          <span id="header-cart-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-stone-950 text-xs font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero-gradient text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid md:grid-cols-12 gap-10 items-center">
+      <div class="md:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-semibold tracking-wide uppercase">
+          Support Local Business â€¢ Kajang, Selangor
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Hot, Juicy <span class="text-amber-400">Ramli-Style</span> Street Burgers Made Fresh Every Night
+        </h1>
+        <p class="text-stone-200 text-base sm:text-lg max-w-2xl leading-relaxed">
+          From classic Ayam &amp; Daging Special wrapped in egg to loaded Oblong, Burger Kambing, and ice-cold Milo Ais Kawâ€”grilled to order right in your Kajang neighborhood.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#menu" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold shadow-lg transition">
+            Explore Interactive Menu
+          </a>
+          <a href="https://wa.me/60182099366?text=Hi%20MatDeen%20Burger%20Stall!%20I%20would%20like%20to%20place%20an%20order." target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg transition">
+            WhatsApp: +60142661152
+          </a>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 pt-4 text-sm text-stone-300">
+          <div><strong class="text-white">Open Daily:</strong> 5:30 PM â€“ 12:30 AM</div>
+          <div><strong class="text-white">Phone:</strong> <a href="tel:+60142661152" class="underline hover:text-amber-300">+60 14-266 1152</a></div>
+        </div>
+      </div>
+
+      <div class="md:col-span-5">
+        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/15 pb-3">
+            <span class="font-bold text-amber-300">Tonight's Crowd Favorites</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">Grilling Now</span>
+          </div>
+          <ul class="space-y-3 text-sm">
+            <li class="flex justify-between">
+              <span>Burger Daging Special (Egg Wrap)</span>
+              <span class="font-bold text-amber-300">RM 8.00</span>
+            </li>
+            <li class="flex justify-between">
+              <span>Burger Kahwin (Ayam + Daging)</span>
+              <span class="font-bold text-amber-300">RM 9.50</span>
+            </li>
+            <li class="flex justify-between">
+              <span>Burger Kambing (Lamb)</span>
+              <span class="font-bold text-amber-300">RM 10.50</span>
+            </li>
+            <li class="flex justify-between">
+              <span>Oblong Daging Special</span>
+              <span class="font-bold text-amber-300">RM 10.00</span>
+            </li>
+            <li class="flex justify-between">
+              <span>Milo Ais Kaw</span>
+              <span class="font-bold text-amber-300">RM 4.50</span>
+            </li>
+          </ul>
+          <a href="#menu" class="block text-center w-full py-2.5 rounded-lg bg-white text-stone-900 font-bold text-sm hover:bg-amber-50 transition">
+            Build Your Order
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Support Local -->
+  <section id="why-local" class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900">Why Choose MatDeen Burger Stall?</h2>
+      <p class="text-stone-600 mt-2">Every ringgit spent supports a proud local Kajang street-food business serving fresh, hearty dinners every evening.</p>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="text-2xl mb-3">ðŸ”¥</div>
+        <h3 class="font-bold text-stone-900 mb-1">Fresh Off the Griddle</h3>
+        <p class="text-sm text-stone-600">Every patty is seared with margarine, black pepper sauce, and toasted buns only when you order.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="text-2xl mb-3">ðŸ¥«</div>
+        <h3 class="font-bold text-stone-900 mb-1">Homemade Signature Sauces</h3>
+        <p class="text-sm text-stone-600">Choose your preferred kickâ€”from classic chili and mayo to spicy banjir black pepper sauce.</p>
+      </div>
+      <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+        <div class="text-2xl mb-3">ðŸ¤</div>
+        <h3 class="font-bold text-stone-900 mb-1">Quick WhatsApp Pre-Order</h3>
+        <p class="text-sm text-stone-600">Skip the queue by sending your order directly to <strong>+60142661152</strong> and picking it up hot.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Menu Section -->
+  <section id="menu" class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900">Interactive Menu</h2>
+        <p class="text-stone-600 mt-1">Search, filter, customize spice/ice levels, and send your order straight to WhatsApp.</p>
+      </div>
+      <div class="w-full md:w-72">
+        <input id="menu-search" type="search" placeholder="Search burgers or drinks..."
+          oninput="renderMenu()"
+          class="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      </div>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-4" id="category-tabs"></div>
+
+    <!-- Menu Grid -->
+    <div id="menu-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- Realtime MQTT Freezer Temperature Monitor -->
+  <section id="freezer-monitor" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div class="bg-stone-900 text-stone-100 rounded-3xl p-6 sm:p-8 shadow-xl border border-stone-800 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-800 pb-5">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400 mb-1">
+            <span id="mqtt-dot" class="w-2.5 h-2.5 rounded-full bg-stone-500"></span>
+            <span id="mqtt-status-text">Disconnected</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Freezer Temperature Monitor (MQTT)</h2>
+          <p class="text-sm text-stone-400 mt-1">Live cold-chain telemetry for MatDeen Burger Stall patty storage. Connects over WebSocket MQTT.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="mqtt-connect-btn" onclick="connectMqtt()"
+            class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">
+            Connect Live
+          </button>
+          <button type="button" id="mqtt-disconnect-btn" onclick="disconnectMqtt()" disabled
+            class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 disabled:opacity-40 text-stone-200 font-semibold text-sm transition">
+            Disconnect
+          </button>
+          <button type="button" id="mqtt-sim-btn" onclick="toggleSimulation()"
+            class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 font-semibold text-sm transition">
+            Start Simulation
+          </button>
+        </div>
+      </div>
+
+      <!-- Broker Configuration -->
+      <div class="grid sm:grid-cols-4 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label for="mqtt-broker" class="block text-stone-400 font-semibold mb-1">WebSocket Broker URL</label>
+          <input id="mqtt-broker" type="text" value="wss://broker.hivemq.com:8884/mqtt"
+            class="w-full px-3 py-2 rounded-lg bg-stone-950 border border-stone-700 text-stone-100 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label for="mqtt-topic" class="block text-stone-400 font-semibold mb-1">MQTT Topic</label>
+          <input id="mqtt-topic" type="text" value="warung-selera-jalanan/52224224147/freezer/temperature"
+            class="w-full px-3 py-2 rounded-lg bg-stone-950 border border-stone-700 text-stone-100 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label for="mqtt-threshold" class="block text-stone-400 font-semibold mb-1">High-Temp Alert (&deg;C)</label>
+          <input id="mqtt-threshold" type="number" step="0.5" value="-15"
+            class="w-full px-3 py-2 rounded-lg bg-stone-950 border border-stone-700 text-stone-100 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-stone-950 border border-stone-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-stone-400">Current Temp</div>
+          <div id="kpi-temp" class="text-3xl font-extrabold text-sky-400 mt-1">-- &deg;C</div>
+          <div id="kpi-alert-badge" class="inline-block mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-stone-800 text-stone-300">Waiting for data</div>
+        </div>
+        <div class="bg-stone-950 border border-stone-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-stone-400">Humidity</div>
+          <div id="kpi-humidity" class="text-3xl font-extrabold text-emerald-400 mt-1">-- %</div>
+          <div class="text-[11px] text-stone-500 mt-2">Optional JSON payload field</div>
+        </div>
+        <div class="bg-stone-950 border border-stone-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-stone-400">Session Min / Max</div>
+          <div class="text-xl font-extrabold text-white mt-2"><span id="kpi-min">--</span> / <span id="kpi-max">--</span> &deg;C</div>
+          <div class="text-[11px] text-stone-500 mt-2">Tracked in real time</div>
+        </div>
+        <div class="bg-stone-950 border border-stone-800 rounded-2xl p-4">
+          <div class="text-xs font-semibold text-stone-400">Last Updated</div>
+          <div id="kpi-updated" class="text-xl font-extrabold text-amber-300 mt-2">--:--:--</div>
+          <div class="text-[11px] text-stone-500 mt-2">Packets received: <span id="kpi-count">0</span></div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="bg-stone-950 border border-stone-800 rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold text-stone-200">Temperature Trend (Last 30 Readings)</h3>
+          <button type="button" onclick="clearTelemetry()" class="text-xs font-semibold text-stone-400 hover:text-white">Reset Graph</button>
+        </div>
+        <div class="h-64 w-full">
+          <canvas id="freezer-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Payload Hint & Recent Log -->
+      <div class="grid md:grid-cols-2 gap-4 text-xs">
+        <div class="bg-stone-950 border border-stone-800 rounded-xl p-4 space-y-2">
+          <div class="font-bold text-stone-300">Accepted MQTT Payload Formats</div>
+          <p class="text-stone-400">Publish either a plain number (e.g. <code class="text-sky-300">-18.4</code>) or JSON (e.g. <code class="text-sky-300">{"temp": -18.4, "humidity": 62}</code>) to the topic above.</p>
+          <p class="text-stone-500">Default safe target for frozen patties: <strong>-18&deg;C or colder</strong>.</p>
+        </div>
+        <div class="bg-stone-950 border border-stone-800 rounded-xl p-4">
+          <div class="font-bold text-stone-300 mb-2">Recent Telemetry Log</div>
+          <ul id="mqtt-log" class="space-y-1 text-stone-400 font-mono max-h-24 overflow-y-auto">
+            <li>No readings received yet.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location, Hours & Contact -->
+  <section id="location" class="max-w-6xl mx-auto px-4 sm:px-6 py-14">
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden grid md:grid-cols-2">
+      <div class="p-8 sm:p-10 space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Visit Us Tonight</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">Location &amp; Contact</h2>
+        </div>
+
+        <div class="space-y-4 text-sm text-stone-700">
+          <div>
+            <div class="font-bold text-stone-900">Stall Address</div>
+            <p>Jalan Reko / Kajang Town Area, 43000 Kajang, Selangor, Malaysia</p>
+          </div>
+          <div>
+            <div class="font-bold text-stone-900">Opening Hours</div>
+            <p>Daily (Monday â€“ Sunday): <strong>5:30 PM â€“ 12:30 AM</strong></p>
+          </div>
+          <div>
+            <div class="font-bold text-stone-900">Phone / WhatsApp</div>
+            <p><a href="tel:+60182099366" class="text-amber-700 font-semibold hover:underline">+60 14-266 1152</a></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="tel:+60182099366" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold transition">
+            Call Now
+          </a>
+          <a href="https://wa.me/60182099366?text=Hi%20MatDeen%20Burger%20Stall!%20Can%20you%20share%20your%20exact%20stall%20pin%20location%3F" target="_blank" rel="noopener noreferrer"
+            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
+            WhatsApp for Location
+          </a>
+          <a href="https://www.google.com/maps/search/?api=1&query=Jalan+Reko+Kajang+Selangor" target="_blank" rel="noopener noreferrer"
+            class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold transition">
+            Open Google Maps
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 p-8 sm:p-10 flex flex-col justify-center items-center text-center border-t md:border-t-0 md:border-l border-stone-200">
+        <div class="w-16 h-16 rounded-2xl bg-amber-600 text-white flex items-center justify-center text-3xl shadow-md mb-4">ðŸ“</div>
+        <h3 class="text-xl font-extrabold text-stone-900">Find Us in Kajang</h3>
+        <p class="text-sm text-stone-600 max-w-xs mt-2 mb-6">Look for the bright yellow-and-black MatDeen Burger Stall canopy along the Jalan Reko area starting at 5:30 PM.</p>
+        <div class="flex gap-3">
+          <a href="https://www.google.com/maps/search/?api=1&query=Jalan+Reko+Kajang+Selangor" target="_blank" rel="noopener noreferrer"
+            class="px-4 py-2 rounded-lg bg-white border border-stone-300 text-xs font-bold text-stone-800 hover:bg-stone-50">
+            Google Maps
+          </a>
+          <a href="https://waze.com/ul?q=Jalan+Reko+Kajang+Selangor" target="_blank" rel="noopener noreferrer"
+            class="px-4 py-2 rounded-lg bg-white border border-stone-300 text-xs font-bold text-stone-800 hover:bg-stone-50">
+            Waze
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google Sites Ready-to-Copy Outline -->
+  <section id="google-sites-guide" class="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+    <div class="bg-stone-900 text-stone-100 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h3 class="font-bold text-lg text-white">Copy Content for Google Sites</h3>
+        <p class="text-sm text-stone-400 mt-1">Need the plain text outline to paste into Google Sites? Copy the structured menu, contact (+60 14-266 1152), and Kajang location in one click.</p>
+      </div>
+      <button type="button" onclick="copyGoogleSitesText()" id="copy-sites-btn"
+        class="shrink-0 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition">
+        Copy Text
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 bg-white py-6 text-center text-xs text-stone-500">
+    <p>&copy; 2026 MatDeen Burger Stall â€¢ Kajang, Selangor â€¢ WhatsApp: <a href="https://wa.me/60182099366" class="font-semibold text-stone-700 hover:underline">+60 14-266 1152</a></p>
+  </footer>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div id="floating-cart-bar" class="fixed bottom-4 inset-x-0 z-40 px-4 hidden">
+    <div class="max-w-xl mx-auto bg-stone-900 text-white rounded-2xl shadow-2xl p-3 pl-5 flex items-center justify-between gap-4 border border-stone-700">
+      <div>
+        <div class="text-xs text-stone-400"><span id="bar-item-count">0</span> item(s) selected</div>
+        <div class="font-extrabold text-amber-400 text-lg" id="bar-total-price">RM 0.00</div>
+      </div>
+      <button type="button" onclick="openCartDrawer()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+        Review &amp; WhatsApp Order
+      </button>
+    </div>
+  </div>
+
+  <!-- Customize Modal -->
+  <div id="customize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="modal-item-name" class="text-lg font-extrabold text-stone-900"></h3>
+          <p id="modal-item-price" class="text-sm font-semibold text-amber-700"></p>
+        </div>
+        <button type="button" onclick="closeCustomizeModal()" class="text-stone-400 hover:text-stone-700 text-xl font-bold">&times;</button>
+      </div>
+      <div id="modal-options-container" class="space-y-4 text-sm"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeCustomizeModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-700 font-semibold text-sm">Cancel</button>
+        <button type="button" onclick="confirmCustomizeItem()" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm">Add to Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/50">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-stone-900">Your Order Bag</h3>
+        <button type="button" onclick="closeCartDrawer()" class="text-stone-400 hover:text-stone-700 text-2xl font-bold">&times;</button>
+      </div>
+      <div id="cart-items-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div class="p-5 border-t border-stone-200 bg-stone-50 space-y-3">
+        <div>
+          <label for="customer-note" class="block text-xs font-bold text-stone-700 mb-1">Name / Pickup Time / Notes</label>
+          <input id="customer-note" type="text" placeholder="e.g. Ali, pickup at 8:30 PM, less sauce"
+            class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="flex justify-between text-base font-extrabold text-stone-900">
+          <span>Total</span>
+          <span id="drawer-total-price">RM 0.00</span>
+        </div>
+        <button type="button" onclick="sendWhatsAppOrder()"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+          Send Order via WhatsApp (+60 14-266 1152)
+        </button>
+        <button type="button" onclick="clearCart()" class="w-full py-2 text-xs font-semibold text-stone-500 hover:text-red-600">
+          Clear Bag
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "60182099366";
+
+    const MENU_ITEMS = [
+      { id: "ayam-classic", name: "Burger Ayam Classic", category: "Burgers", price: 5.50, desc: "Crispy-seared chicken patty with fresh cabbage, mayo & chili sauce.", type: "burger", badge: "Popular" },
+      { id: "daging-classic", name: "Burger Daging Classic", category: "Burgers", price: 5.50, desc: "Juicy beef patty grilled with margarine and classic street sauces.", type: "burger" },
+      { id: "ayam-special", name: "Burger Ayam Special", category: "Burgers", price: 8.00, desc: "Ramli-style chicken patty wrapped in seasoned egg.", type: "burger", badge: "Best Seller" },
+      { id: "daging-special", name: "Burger Daging Special", category: "Burgers", price: 8.00, desc: "Ramli-style beef patty wrapped in seasoned egg with black pepper.", type: "burger", badge: "Best Seller" },
+      { id: "double-special", name: "Double Special (Ayam/Daging)", category: "Burgers", price: 9.50, desc: "Double patty stacked high and wrapped in egg.", type: "burger" },
+      { id: "crispy-chicken", name: "Burger Crispy Chicken", category: "Burgers", price: 8.50, desc: "Golden crunchy chicken fillet with creamy mayo & lettuce.", type: "burger", badge: "New" },
+      { id: "burger-kambing", name: "Burger Kambing (Lamb)", category: "Burgers", price: 10.50, desc: "Savory grilled lamb patty drizzled with homemade black pepper sauce.", type: "burger", badge: "Must Try" },
+      { id: "burger-kahwin", name: "Burger Kahwin (Ayam + Daging)", category: "Burgers", price: 9.50, desc: "Best of both worlds: chicken and beef patties combined.", type: "burger" },
+      { id: "cheese-banjir", name: "Burger Cheese Banjir", category: "Burgers", price: 9.00, desc: "Overflowing warm nacho cheese sauce over grilled patty & bun.", type: "burger", badge: "Favorite" },
+      { id: "oblong-ayam", name: "Oblong Ayam Special", category: "Oblong & Specials", price: 9.50, desc: "Long soft bun with grilled chicken oblong patty, egg & sauces.", type: "burger" },
+      { id: "oblong-daging", name: "Oblong Daging Special", category: "Oblong & Specials", price: 10.00, desc: "Long bun packed with beef oblong patty, egg & black pepper.", type: "burger", badge: "Popular" },
+      { id: "benjo", name: "Benjo (Egg Burger)", category: "Oblong & Specials", price: 3.50, desc: "Classic fried egg street burger with cabbage and sauce.", type: "burger" },
+      { id: "milo-ais-kaw", name: "Milo Ais Kaw", category: "Drinks", price: 4.50, desc: "Rich, thick iced Miloâ€”the ultimate Malaysian burger partner.", type: "drink", badge: "Best Seller" },
+      { id: "teh-o-ais", name: "Teh O Ais", category: "Drinks", price: 2.50, desc: "Refreshing iced black tea.", type: "drink" },
+      { id: "limau-ais", name: "Limau Ais", category: "Drinks", price: 2.50, desc: "Zesty iced lime drink to balance spicy burgers.", type: "drink" },
+      { id: "sirap-bandung", name: "Sirap Bandung Ais", category: "Drinks", price: 3.50, desc: "Sweet chilled rose milk beverage.", type: "drink" },
+      { id: "100plus", name: "100Plus (Can)", category: "Drinks", price: 3.00, desc: "Chilled isotonic sparkling drink.", type: "drink" },
+      { id: "fn-soda", name: "F&N Orange / Grape (Can)", category: "Drinks", price: 3.00, desc: "Ice-cold classic Malaysian carbonated soda.", type: "drink" },
+      { id: "add-cheese", name: "Extra Cheese Slice", category: "Add-Ons", price: 1.50, desc: "Melted cheddar slice added to any burger.", type: "addon" },
+      { id: "add-egg", name: "Extra Egg Wrap", category: "Add-Ons", price: 1.50, desc: "Seasoned Ramli-style egg wrap.", type: "addon" },
+      { id: "add-sauce", name: "Extra Black Pepper Sauce", category: "Add-Ons", price: 1.00, desc: "Generous ladle of homemade black pepper gravy.", type: "addon" }
+    ];
+
+    const CATEGORIES = ["All Items", "Burgers", "Oblong & Specials", "Drinks", "Add-Ons"];
+    let activeCategory = "All Items";
+    let cart = {};
+    let customizingItem = null;
+
+    function formatRM(val) {
+      return `RM ${val.toFixed(2)}`;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("category-tabs");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `<button type="button" onclick="setCategory('${cat}')"
+          class="shrink-0 px-4 py-2 rounded-full text-sm font-bold transition ${
+            active
+              ? "bg-amber-600 text-white shadow-sm"
+              : "bg-white text-stone-700 border border-stone-200 hover:bg-amber-50"
+          }">${cat}</button>`;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function getCartItemCountById(id) {
+      return Object.values(cart)
+        .filter(entry => entry.item.id === id)
+        .reduce((sum, entry) => sum + entry.qty, 0);
+    }
+
+    function renderMenu() {
+      const query = (document.getElementById("menu-search").value || "").toLowerCase().trim();
+      const grid = document.getElementById("menu-grid");
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchesCat = activeCategory === "All Items" || item.category === activeCategory;
+        const matchesQuery = !query || item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-stone-500">No menu items match "${query}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const qty = getCartItemCountById(item.id);
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <h3 class="font-extrabold text-stone-900">${item.name}</h3>
+                ${item.badge ? `<span class="shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${item.badge}</span>` : ""}
+              </div>
+              <p class="text-xs font-semibold text-stone-400 mb-2">${item.category}</p>
+              <p class="text-sm text-stone-600 leading-relaxed mb-4">${item.desc}</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-stone-100">
+              <span class="font-extrabold text-amber-700">${formatRM(item.price)}</span>
+              <div class="flex items-center gap-2">
+                ${item.type !== "addon" ? `
+                  <button type="button" onclick="openCustomizeModal('${item.id}')"
+                    class="px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+                    Customize
+                  </button>
+                ` : ""}
+                <div class="flex items-center bg-stone-100 rounded-lg p-0.5">
+                  <button type="button" onclick="quickRemove('${item.id}')"
+                    class="w-7 h-7 rounded-md font-bold text-stone-700 hover:bg-white transition">-</button>
+                  <span class="w-7 text-center text-sm font-bold text-stone-900">${qty}</span>
+                  <button type="button" onclick="quickAdd('${item.id}')"
+                    class="w-7 h-7 rounded-md font-bold bg-amber-600 text-white hover:bg-amber-500 transition">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function quickAdd(itemId) {
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      const key = `${itemId}__default`;
+      if (!cart[key]) cart[key] = { item, qty: 0, note: "", unitPrice: item.price };
+      cart[key].qty += 1;
+      updateCartUI();
+      renderMenu();
+    }
+
+    function quickRemove(itemId) {
+      const matchingKeys = Object.keys(cart).filter(k => cart[k].item.id === itemId);
+      if (!matchingKeys.length) return;
+      const key = matchingKeys[matchingKeys.length - 1];
+      cart[key].qty -= 1;
+      if (cart[key].qty <= 0) delete cart[key];
+      updateCartUI();
+      renderMenu();
+    }
+
+    function openCustomizeModal(itemId) {
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      customizingItem = item;
+      document.getElementById("modal-item-name").textContent = item.name;
+      document.getElementById("modal-item-price").textContent = formatRM(item.price);
+
+      const container = document.getElementById("modal-options-container");
+      if (item.type === "burger") {
+        container.innerHTML = `
+          <div>
+            <div class="font-bold text-stone-800 mb-1.5">Sauce / Spice Level</div>
+            <select id="opt-spice" class="w-full px-3 py-2 rounded-lg border border-stone-300">
+              <option value="Normal Sauce">Normal Sauce</option>
+              <option value="Spicy Black Pepper">Spicy Black Pepper</option>
+              <option value="Extra Spicy">Extra Spicy</option>
+              <option value="Less Sauce / No Spicy">Less Sauce / No Spicy</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <div class="font-bold text-stone-800">Optional Upgrades</div>
+            <label class="flex items-center justify-between p-2.5 rounded-lg border border-stone-200 cursor-pointer">
+              <span><input type="checkbox" id="opt-cheese" class="mr-2" /> Extra Cheese Slice</span>
+              <span class="font-semibold text-amber-700">+RM 1.50</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-lg border border-stone-200 cursor-pointer">
+              <span><input type="checkbox" id="opt-egg" class="mr-2" /> Extra Egg Wrap</span>
+              <span class="font-semibold text-amber-700">+RM 1.50</span>
+            </label>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div>
+            <div class="font-bold text-stone-800 mb-1.5">Ice Level</div>
+            <select id="opt-ice" class="w-full px-3 py-2 rounded-lg border border-stone-300">
+              <option value="Normal Ice">Normal Ice</option>
+              <option value="Less Ice">Less Ice</option>
+              <option value="No Ice">No Ice</option>
+            </select>
+          </div>
+          <div>
+            <div class="font-bold text-stone-800 mb-1.5">Sweetness</div>
+            <select id="opt-sweet" class="w-full px-3 py-2 rounded-lg border border-stone-300">
+              <option value="Normal Sweet">Normal Sweet</option>
+              <option value="Less Sweet (Kurang Manis)">Less Sweet (Kurang Manis)</option>
+            </select>
+          </div>
+        `;
+      }
+
+      const modal = document.getElementById("customize-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCustomizeModal() {
+      const modal = document.getElementById("customize-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      customizingItem = null;
+    }
+
+    function confirmCustomizeItem() {
+      if (!customizingItem) return;
+      let noteParts = [];
+      let extraCost = 0;
+
+      if (customizingItem.type === "burger") {
+        noteParts.push(document.getElementById("opt-spice").value);
+        if (document.getElementById("opt-cheese").checked) {
+          noteParts.push("+Cheese");
+          extraCost += 1.5;
+        }
+        if (document.getElementById("opt-egg").checked) {
+          noteParts.push("+Egg");
+          extraCost += 1.5;
+        }
+      } else {
+        noteParts.push(document.getElementById("opt-ice").value);
+        noteParts.push(document.getElementById("opt-sweet").value);
+      }
+
+      const note = noteParts.join(", ");
+      const key = `${customizingItem.id}__${note}`;
+      if (!cart[key]) {
+        cart[key] = { item: customizingItem, qty: 0, note, unitPrice: customizingItem.price + extraCost };
+      }
+      cart[key].qty += 1;
+      closeCustomizeModal();
+      updateCartUI();
+      renderMenu();
+    }
+
+    function updateCartQty(key, delta) {
+      if (!cart[key]) return;
+      cart[key].qty += delta;
+      if (cart[key].qty <= 0) delete cart[key];
+      updateCartUI();
+      renderMenu();
+    }
+
+    function clearCart() {
+      cart = {};
+      updateCartUI();
+      renderMenu();
+    }
+
+    function updateCartUI() {
+      const entries = Object.entries(cart);
+      const totalItems = entries.reduce((s, [, e]) => s + e.qty, 0);
+      const totalPrice = entries.reduce((s, [, e]) => s + e.qty * e.unitPrice, 0);
+
+      document.getElementById("header-cart-count").textContent = totalItems;
+      document.getElementById("bar-item-count").textContent = totalItems;
+      document.getElementById("bar-total-price").textContent = formatRM(totalPrice);
+      document.getElementById("drawer-total-price").textContent = formatRM(totalPrice);
+
+      const bar = document.getElementById("floating-cart-bar");
+      bar.classList.toggle("hidden", totalItems === 0);
+
+      const list = document.getElementById("cart-items-list");
+      if (!entries.length) {
+        list.innerHTML = `<div class="text-center py-12 text-stone-500 text-sm">Your order bag is empty. Add burgers or drinks from the menu!</div>`;
+        return;
+      }
+
+      list.innerHTML = entries.map(([key, e]) => `
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-stone-900 text-sm">${e.item.name}</div>
+            ${e.note ? `<div class="text-xs text-stone-500">${e.note}</div>` : ""}
+            <div class="text-xs font-semibold text-amber-700 mt-0.5">${formatRM(e.unitPrice * e.qty)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white border border-stone-200 rounded-lg p-0.5">
+            <button type="button" onclick="updateCartQty('${key.replace(/'/g, "\\'")}', -1)" class="w-6 h-6 font-bold text-stone-700">-</button>
+            <span class="w-6 text-center text-xs font-bold">${e.qty}</span>
+            <button type="button" onclick="updateCartQty('${key.replace(/'/g, "\\'")}', 1)" class="w-6 h-6 font-bold text-amber-700">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openCartDrawer() {
+      const drawer = document.getElementById("cart-drawer");
+      drawer.classList.remove("hidden");
+      drawer.classList.add("flex");
+    }
+
+    function closeCartDrawer() {
+      const drawer = document.getElementById("cart-drawer");
+      drawer.classList.add("hidden");
+      drawer.classList.remove("flex");
+    }
+
+    function sendWhatsAppOrder() {
+      const entries = Object.values(cart);
+      if (!entries.length) {
+        alert("Please add at least one item to your order bag first.");
+        return;
+      }
+      const note = document.getElementById("customer-note").value.trim();
+      const total = entries.reduce((s, e) => s + e.qty * e.unitPrice, 0);
+
+      let lines = ["Hi MatDeen Burger Stall! I would like to place an order:", ""];
+      entries.forEach(e => {
+        const custom = e.note ? ` (${e.note})` : "";
+        lines.push(`- ${e.qty}x ${e.item.name}${custom} â€” ${formatRM(e.qty * e.unitPrice)}`);
+      });
+      lines.push("");
+      lines.push(`Total: ${formatRM(total)}`);
+      if (note) lines.push(`Notes: ${note}`);
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function copyGoogleSitesText() {
+      const text = [
+        "MATDEEN BURGER STALL â€” KAJANG LOCAL STREET BURGERS",
+        "Fresh Ramli-style burgers & local drinks made to order every evening.",
+        "",
+        "CONTACT & WHATSAPP: +60 14-266 1152",
+        "LOCATION: Jalan Reko / Kajang Town Area, 43000 Kajang, Selangor",
+        "HOURS: Daily, 5:30 PM â€“ 12:30 AM",
+        "",
+        "MENU:",
+        ...MENU_ITEMS.map(i => `â€¢ ${i.name} â€” ${formatRM(i.price)}`)
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById("copy-sites-btn");
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = "Copy Text", 2000);
+      });
+    }
+
+    // ---------- MQTT Freezer Temperature Monitor ----------
+    let mqttClient = null;
+    let simTimer = null;
+    let tempMin = null;
+    let tempMax = null;
+    let packetCount = 0;
+
+    const freezerCtx = document.getElementById("freezer-chart").getContext("2d");
+    const freezerChart = new Chart(freezerCtx, {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [{
+          label: "Freezer Temp (Â°C)",
+          data: [],
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(56, 189, 248, 0.12)",
+          borderWidth: 2,
+          pointRadius: 3,
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: "#e7e5e4" } }
+        },
+        scales: {
+          x: { ticks: { color: "#a8a29e" }, grid: { color: "#292524" } },
+          y: { ticks: { color: "#a8a29e" }, grid: { color: "#292524" } }
+        }
+      }
+    });
+
+    function setMqttStatus(text, colorClass) {
+      document.getElementById("mqtt-status-text").textContent = text;
+      const dot = document.getElementById("mqtt-dot");
+      dot.className = `w-2.5 h-2.5 rounded-full ${colorClass}`;
+    }
+
+    function connectMqtt() {
+      const brokerUrl = document.getElementById("mqtt-broker").value.trim();
+      const topic = document.getElementById("mqtt-topic").value.trim();
+      if (!brokerUrl || !topic) return;
+
+      if (mqttClient) mqttClient.end(true);
+      setMqttStatus("Connecting...", "bg-amber-400 animate-pulse");
+
+      mqttClient = mqtt.connect(brokerUrl, {
+        clientId: "matdeen_web_" + Math.random().toString(16).slice(2, 8),
+        clean: true,
+        reconnectPeriod: 4000
+      });
+
+      mqttClient.on("connect", () => {
+        setMqttStatus(`Live â€¢ Subscribed to ${topic}`, "bg-emerald-400");
+        document.getElementById("mqtt-connect-btn").disabled = true;
+        document.getElementById("mqtt-disconnect-btn").disabled = false;
+        mqttClient.subscribe(topic);
+      });
+
+      mqttClient.on("message", (_topic, message) => {
+        handleIncomingPayload(message.toString());
+      });
+
+      mqttClient.on("error", () => {
+        setMqttStatus("Connection error", "bg-red-500");
+      });
+
+      mqttClient.on("close", () => {
+        if (!simTimer) setMqttStatus("Disconnected", "bg-stone-500");
+        document.getElementById("mqtt-connect-btn").disabled = false;
+        document.getElementById("mqtt-disconnect-btn").disabled = true;
+      });
+    }
+
+    function disconnectMqtt() {
+      if (mqttClient) {
+        mqttClient.end(true);
+        mqttClient = null;
+      }
+      document.getElementById("mqtt-connect-btn").disabled = false;
+      document.getElementById("mqtt-disconnect-btn").disabled = true;
+      if (!simTimer) setMqttStatus("Disconnected", "bg-stone-500");
+    }
+
+    function toggleSimulation() {
+      const btn = document.getElementById("mqtt-sim-btn");
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        btn.textContent = "Start Simulation";
+        if (!mqttClient) setMqttStatus("Disconnected", "bg-stone-500");
+        return;
+      }
+      btn.textContent = "Stop Simulation";
+      setMqttStatus("Simulation Mode Active", "bg-amber-400 animate-pulse");
+      const emit = () => {
+        const fakeTemp = Number((-18.5 + (Math.random() * 4.5 - 1.5)).toFixed(1));
+        const fakeHum = Math.round(58 + Math.random() * 12);
+        handleIncomingPayload(JSON.stringify({ temp: fakeTemp, humidity: fakeHum }));
+      };
+      emit();
+      simTimer = setInterval(emit, 2000);
+    }
+
+    function handleIncomingPayload(raw) {
+      let temp = null;
+      let humidity = null;
+
+      try {
+        const obj = JSON.parse(raw);
+        if (typeof obj === "number") temp = obj;
+        else if (obj && typeof obj === "object") {
+          temp = obj.temp ?? obj.temperature ?? obj.t;
+          humidity = obj.humidity ?? obj.hum ?? obj.h ?? null;
+        }
+      } catch {
+        const parsed = parseFloat(raw);
+        if (!Number.isNaN(parsed)) temp = parsed;
+      }
+
+      if (temp === null || Number.isNaN(Number(temp))) return;
+      temp = Number(temp);
+      packetCount += 1;
+
+      const nowStr = new Date().toLocaleTimeString();
+      const threshold = parseFloat(document.getElementById("mqtt-threshold").value) || -15;
+
+      tempMin = tempMin === null ? temp : Math.min(tempMin, temp);
+      tempMax = tempMax === null ? temp : Math.max(tempMax, temp);
+
+      document.getElementById("kpi-temp").textContent = `${temp.toFixed(1)} Â°C`;
+      document.getElementById("kpi-humidity").textContent = humidity !== null ? `${Number(humidity).toFixed(0)} %` : "-- %";
+      document.getElementById("kpi-min").textContent = tempMin.toFixed(1);
+      document.getElementById("kpi-max").textContent = tempMax.toFixed(1);
+      document.getElementById("kpi-updated").textContent = nowStr;
+      document.getElementById("kpi-count").textContent = packetCount;
+
+      const badge = document.getElementById("kpi-alert-badge");
+      if (temp > threshold) {
+        badge.textContent = `ALERT: Above ${threshold}Â°C`;
+        badge.className = "inline-block mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40";
+        document.getElementById("kpi-temp").className = "text-3xl font-extrabold text-red-400 mt-1";
+      } else {
+        badge.textContent = "Safe Frozen Range";
+        badge.className = "inline-block mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        document.getElementById("kpi-temp").className = "text-3xl font-extrabold text-sky-400 mt-1";
+      }
+
+      // Update chart (keep last 30 points)
+      freezerChart.data.labels.push(nowStr);
+      freezerChart.data.datasets[0].data.push(temp);
+      if (freezerChart.data.labels.length > 30) {
+        freezerChart.data.labels.shift();
+        freezerChart.data.datasets[0].data.shift();
+      }
+      freezerChart.update("none");
+
+      // Update log
+      const log = document.getElementById("mqtt-log");
+      if (packetCount === 1) log.innerHTML = "";
+      const li = document.createElement("li");
+      li.textContent = `[${nowStr}] ${temp.toFixed(1)}Â°C` + (humidity !== null ? ` | ${humidity}% RH` : "");
+      log.prepend(li);
+      while (log.children.length > 12) log.removeChild(log.lastChild);
+    }
+
+    function clearTelemetry() {
+      tempMin = null;
+      tempMax = null;
+      packetCount = 0;
+      freezerChart.data.labels = [];
+      freezerChart.data.datasets[0].data = [];
+      freezerChart.update();
+      document.getElementById("kpi-temp").textContent = "-- Â°C";
+      document.getElementById("kpi-humidity").textContent = "-- %";
+      document.getElementById("kpi-min").textContent = "--";
+      document.getElementById("kpi-max").textContent = "--";
+      document.getElementById("kpi-updated").textContent = "--:--:--";
+      document.getElementById("kpi-count").textContent = "0";
+      document.getElementById("kpi-alert-badge").textContent = "Waiting for data";
+      document.getElementById("kpi-alert-badge").className = "inline-block mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-stone-800 text-stone-300";
+      document.getElementById("mqtt-log").innerHTML = "<li>No readings received yet.</li>";
+    }
+
+    renderCategories();
+    renderMenu();
+    updateCartUI();
+  </script>
+</body>
+</html>
+
+
+
+
